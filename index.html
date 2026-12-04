@@ -632,6 +632,23 @@ html body #app .hzmk.lkm~.hzmk.lkm{left:22px}
 html body #app .hzmk.lkm~.hzmk.lkm~.hzmk.lkm{left:48px}
 html body #app .hzmk.kym~.hzmk.kym{right:22px}
 html body #app .hzmk.kym~.hzmk.kym~.hzmk.kym{right:48px}
+html body #app .card:not(.head):not(.back):not(.empty):not(.bolt)>span{aspect-ratio:auto!important;height:calc(var(--cr,1.62)*100cqw - 33cqw)!important;margin:2cqw 5cqw 0!important;border-radius:42% 42% 32% 32%/34% 34% 28% 28%!important;box-sizing:border-box}
+html body #app .card:not(.head):not(.back):not(.empty):not(.bolt)>span>svg,html body #app .card:not(.head):not(.back):not(.empty):not(.bolt)>span>.art{display:block!important;width:100%!important;height:100%!important;margin:0 auto!important}
+/* ترتيب صف الأدوات: المؤقتة أقصى اليسار، السحب أقصى اليمين، على نفس أعمدة الشبكة */
+html body #app .tools{align-items:start!important}
+html body #app .hold-zone{grid-column:1 / span var(--hc,1)!important;width:auto!important}
+html body #app .draw-zone{grid-column:-3 / -1!important;width:100%!important}
+html body #app .hold{display:flex!important;gap:8px!important;justify-content:flex-start!important;padding:0!important}
+html body #app .hold .cell{flex:none!important;width:var(--cw)!important;max-width:none!important}
+html body #app .draw{display:grid!important;grid-template-columns:var(--cw) var(--cw)!important;gap:8px!important;justify-content:end!important;width:100%!important}
+html body #app .draw>*{width:var(--cw)!important}
+html body #app .draw>.waste{width:var(--cw)!important;position:relative!important}
+html body #app .waste .topw{margin:0!important;width:var(--cw)!important}
+html body #app .waste .under{top:0!important;left:var(--ul,-4px)!important;width:var(--cw)!important}
+html body #app .tools{grid-template-columns:repeat(var(--tn,4),var(--cw))!important}
+.rd{position:absolute;top:2px;right:calc(50% - 26px);width:13px;height:13px;border-radius:50%;background:#e8332a;border:2px solid #fff;box-shadow:0 1px 3px #0008;z-index:3;pointer-events:none}
+.nav button{position:relative}.ev{position:relative}.ev .rd{top:0;right:2px}.daily{position:relative}.daily .rd{top:-6px;right:-4px}
+.dg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.dd{position:relative;background:#0003;border:2px solid #ffffff30;border-radius:10px;padding:4px 2px;font-size:11px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:62px}.dd.now{border-color:#ffd96a;background:#ffd96a33}.dd.got{opacity:.55}.dd em{position:absolute;top:1px;left:4px;font-style:normal;color:#8fe5a8;font-weight:900}.dd span{font-weight:700;line-height:1.3;direction:ltr;unicode-bidi:isolate}
 </style></head>
 <body>
 <div id="bg"></div>
@@ -650,7 +667,7 @@ const list = (text) => text.split('|').map(part => {
 const TOPICS = [
     { key: 'ramadan', name: 'رمضان', items: [
             { name: 'تمر', emoji: '🌴' }, { name: 'هلال', emoji: '🌙' }, { name: 'سمبوسة', emoji: '🥟' },
-            { name: 'فانوس', emoji: '🏮' }, ...list('🕌 مسجد|📿 مسبحة|💧 ماء|🥛 لبن|🍲 شوربة|🤲 دعاء'),
+            { name: 'فانوس', emoji: '🏮' }, ...list('🕌 مسجد|📿 مسبحة|💧 ماء|🍲 شوربة|🤲 دعاء'),
         ] },
     { key: 'cars', name: 'سيارات وشاحنات', items: list('🚗 سيدان|🚙 دفع رباعي|🏎️ سيارة سباق|🛻 بيك أب|🚚 شاحنة|🚛 تريلة|🚌 حافلة|🚑 إسعاف|🚒 إطفاء|🚓 شرطة|🚕 أجرة|🚐 فان') },
     { key: 'fruits', name: 'فواكه', items: list('🍎 تفاح|🍌 موز|🍇 عنب|🍉 بطيخ|🍊 برتقال|🍓 فراولة|🥭 مانجو|🍍 أناناس|🍒 كرز|🍑 خوخ|🍐 كمثرى|🥝 كيوي') },
@@ -679,11 +696,11 @@ const step = (n, table) => table.reduce((v, [from, value]) => (n >= from ? value
 function levelDef(n) {
     const difficulty = n % 10 === 0 ? 'superHard' : n % 5 === 0 ? 'hard' : 'normal';
     const relief = n > 1 && n % 10 === 1;
-    const groups = step(n, [[1, 2], [4, 3], [11, 4], [31, 5], [71, 6], [131, 7], [221, 8], [351, 9], [551, 10]]);
+    const groups = step(n, [[1, 2], [4, 3], [9, 4], [22, 5], [50, 6], [100, 7], [170, 8], [270, 9], [420, 10], [650, 11]]);
     const slots = Math.min(difficulty === 'normal' ? 4 : 5, step(n, [[1, 2], [11, 3], [71, 4], [221, 5]]));
     const cols = slots;
     // كل فئة تطلب عددًا مختلفًا بين ٤ والحد الأعلى، والمراحل الصعبة تميل للأكبر.
-    const top = step(n, [[1, 4], [11, 5], [21, 6], [36, 7], [61, 8], [101, 9], [151, 10]]);
+    const top = step(n, [[1, 4], [8, 5], [16, 6], [28, 7], [46, 8], [76, 9], [110, 10], [160, 11]]);
     const random = rng(n * 7919);
     const needs = Array.from({ length: groups }, () => {
         const r = random();
@@ -695,7 +712,7 @@ function levelDef(n) {
         needs[0] = top;
     const base = difficulty === 'superHard' ? 4 : difficulty === 'hard' ? 7 : 12;
     // أصعب شوي: من المرحلة ٦ نقص هامش الحركات الزائدة بحدود الربع.
-    const slack = n < 6 ? base + Math.floor(groups / 2) : Math.max(3, (difficulty === 'superHard' ? 3 : difficulty === 'hard' ? 5 : 9) + Math.floor(groups / 3));
+    const slack = n < 6 ? base + Math.floor(groups / 2) : Math.max(3, (difficulty === 'superHard' ? 3 : difficulty === 'hard' ? 4 : 7) + Math.floor(groups / 3));
     return { n, needs: relief ? needs.map(x => Math.max(3, x - 1)) : needs, slots, cols, difficulty, slack: slack + (relief ? 4 : 0), relief };
 }
 function rng(seed) {
@@ -736,7 +753,7 @@ function deal(n) {
     const active = [];
     const order = [];
     while (pending.length || active.length) {
-        if (pending.length && (!active.length || (active.length < def.slots - iceReserve(n) && random() < 0.45))) {
+        if (pending.length && (!active.length || (active.length < def.slots - iceReserve(n) && random() < (n < 12 ? 0.45 : 0.62)))) {
             const t = pending.shift();
             order.push({ id: `${n}-${t.key}-h`, cat: t.key, item: -1 });
             const picks = shuffle(t.items.map((_, i) => i), random).slice(0, needs[t.key]);
@@ -764,7 +781,7 @@ function deal(n) {
         }
         const min = Math.min(...cols.map(c => c.length));
         let choices = cols.map((c, k) => (c.length <= min + 1 ? k : -1)).filter(k => k >= 0);
-        if (n > 2 && random() < 0.5) {
+        if (n > 2 && random() < (n < 12 ? 0.5 : 0.9)) {
             // يتجنب وضع بطاقة بجوار بطاقة من نفس الفئة في العمود، عشان التوزيع يكون أصعب (الحل يبقى سليم)
             const same = (k) => cols[k][0] && cols[k][0].cat === card.cat;
             const same2 = (k) => cols[k][1] && cols[k][1].cat === card.cat;
@@ -1503,8 +1520,8 @@ function render(){
    const A=$('app');A.style.setProperty('--cw',cw+'px');A.style.setProperty('--n',n);A.style.setProperty('--rowW',(n*cw+(n-1)*8)+'px')}
   $('app').innerHTML=iconize(`<div class="bar"><div class="moves"><b>${ar(s.moves)}</b>حركة</div><h1>المرحلة ${ar(save.level)}${def.difficulty==='normal'?'':`<span class="hard">${def.difficulty==='hard'?'صعبة':'صعبة جدًا'}</span>`}</h1>${round('pause','⏸️','إيقاف')}</div>
   <div id="shelf">${s.done.map(c=>`<div class="mini" data-cat="${c}"><span>${pic(c,0)}</span>${topicByKey(c).name}<em>✓</em></div>`).join('')}</div>
-  <div class="tools"><div class="zone hold-zone"><small class="lbl">خانة مؤقتة</small><div class="hold" aria-label="الخانة المؤقتة">${Array.from({length:Math.max(1,s.hold.length)},(_,i)=>{const p=s.hold[i];return p&&p.length?`<div class="cell" data-to="hold:${i}">${p.map((c,j)=>`<div class="${j===p.length-1?'':'up'}${runMark(p,j,s.needs[c.cat])?' hasrun':''}" data-from="hold:${i}:${j}">${face(c)}${runMark(p,j,s.needs[c.cat])}</div>`).join('')}</div>`:i>=room(s)?`<div class="cell"><button style="width:100%" data-a="holdbuy"><span class="card bolt"><span>🔒</span>🪙 ${ar(HOLDCOST)}</span></button></div>`:`<div class="cell" data-to="hold:${i}"><span class="card empty"></span></div>`}).join('')}</div></div>
-  <div class="zone draw-zone"><small class="lbl">${s.stock.length?'اسحب من هنا ↓':'خلصت بطاقات السحب'}</small><div class="draw">${w?`<div class="waste" style="--n:${Math.min(3,s.waste.length)-1}">${s.waste.slice(-3,-1).map((c,k)=>`<div class="under" style="left:${k*14}px">${face(c)}</div>`).join('')}<div class="topw" data-from="waste">${face(w)}</div></div>`:'<div><span class="card empty"></span></div>'}<button data-a="draw" aria-label="اسحب" ${s.stock.length||s.waste.length?'':'disabled'}><span class="card back stock ${s.stock.length?'':'done'}">${s.stock.length?`<b>${ar(s.stock.length)}</b><i>اسحب</i>`:s.waste.length?`<b class="rcyi">↻</b><i>خلصت</i><em>اضغط لإعادة التدوير</em>`:`<b>✓</b><i>خلصت</i>`}</span></button></div></div></div>
+  <div class="tools" style="--tn:${Math.max(s.cols.length,2+Math.max(1,s.hold.length))}"><div class="zone hold-zone" style="--hc:${Math.max(1,s.hold.length)}"><small class="lbl">خانة مؤقتة</small><div class="hold" aria-label="الخانة المؤقتة">${Array.from({length:Math.max(1,s.hold.length)},(_,i)=>{const p=s.hold[i];return p&&p.length?`<div class="cell" data-to="hold:${i}">${p.map((c,j)=>`<div class="${j===p.length-1?'':'up'}${runMark(p,j,s.needs[c.cat])?' hasrun':''}" data-from="hold:${i}:${j}">${face(c)}${runMark(p,j,s.needs[c.cat])}</div>`).join('')}</div>`:i>=room(s)?`<div class="cell"><button style="width:100%" data-a="holdbuy"><span class="card bolt"><span>🔒</span>🪙 ${ar(HOLDCOST)}</span></button></div>`:`<div class="cell" data-to="hold:${i}"><span class="card empty"></span></div>`}).join('')}</div></div>
+  <div class="zone draw-zone"><small class="lbl">${s.stock.length?'اسحب من هنا ↓':'خلصت بطاقات السحب'}</small><div class="draw">${w?`<div class="waste" style="--n:${Math.min(3,s.waste.length)-1}">${(u=>u.map((c,k)=>`<div class="under" style="--ul:-${(u.length-k)*4}px">${face(c)}</div>`))(s.waste.slice(-3,-1)).join('')}<div class="topw" data-from="waste">${face(w)}</div></div>`:'<div><span class="card empty"></span></div>'}<button data-a="draw" aria-label="اسحب" ${s.stock.length||s.waste.length?'':'disabled'}><span class="card back stock ${s.stock.length?'':'done'}">${s.stock.length?`<b>${ar(s.stock.length)}</b><i>اسحب</i>`:s.waste.length?`<b class="rcyi">↻</b><i>خلصت</i><em>اضغط لإعادة التدوير</em>`:`<b>✓</b><i>خلصت</i>`}</span></button></div></div></div>
   <div class="row slots" style="--sn:${s.slots.length}">${s.slots.map((q,i)=>`<div class="slotw" data-to="slot:${i}">${slotView(q)}</div>`).join('')}</div>
   <div id="board"><div class="row">${(pk=pkSet(),'')}${s.cols.map((col,ci)=>`<div class="col${peekMode&&col.some(x=>!x.up&&!pk.has(x.id))?' peekable':''}" data-to="col:${ci}">${locked(s,ci)&&col.length?`<button style="width:100%" data-a="bolt"><span class="card bolt"><span>⚡</span>أكمل فئة</span></button>`:col.length?col.map((c,j)=>{const top=j===col.length-1;if(!c.up){if(pk.has(c.id))return`<div class="up peek">${face(c)}</div>`;return`<div class="down"><span class="card back" data-id="${c.id}"></span></div>`}const grab=taken(s,{z:'col',i:ci,j}).length;return`<div class="${top?'':'up'}${runMark(col,j,s.needs[c.cat])?' hasrun':''}" ${grab?`data-from="col:${ci}:${j}"`:''}>${face(c)}${runMark(col,j,s.needs[c.cat])}${top&&j>=2?`<i class="cnt">${ar(j)}</i>`:''}</div>`}).join(''):'<span class="card empty"></span>'}</div>`).join('')}</div></div>
   <div class="bar foot">${round('undo','↩️',`تراجع ${ar(save.inv.undo)}`,!save.inv.undo||!save.history.length)}${boostBtn('magnet')}${round('key','🔑',`مفتاح ${ar(save.inv.key||0)}`,isWon(save.board))}${boostBtn('moves')}${round('hint','🔍',`عدسة ${ar(save.inv.hint)}`,!save.inv.hint)}</div>`);
@@ -1531,7 +1548,7 @@ document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.c
 const adFree=()=>!!meta().noAds;
 function showAd(done,{forced=false,rewarded=false}={}){
   if(document.getElementById('ad'))return;
-  if(adFree()){if(!rewarded)done();return}
+  if(adFree()){done();return}
   const o=document.createElement('div');o.id='ad';let t=5;
   o.innerHTML=iconize(`<div class="adbox"><small>إعلان</small><div class="adfake"><i>🎬</i><b>مساحة إعلان تجريبية</b><span>هنا يظهر الإعلان الحقيقي بعد ربط شبكة الإعلانات</span></div><button class="adx" disabled>${ar(t)}</button></div>`);
   document.body.append(o);const b=o.querySelector('.adx');
@@ -1716,19 +1733,25 @@ const prize=n=>n%100===0?{inf:60,coins:150}:n%50===0?{magnet:2,moves:2,key:1}:[{
 const SAR=n=>LANG==='en'?n.toFixed(2)+' SAR':ar(n.toFixed(2)).replace('.','٫')+' ر.س';
 const COINPK=[[1000,8.59],[5000,33.99],[10000,64.99],[25000,129.99],[50000,234.99],[100000,429.99]];
 const PACKS=[
- {id:'pk-noads',name:'حزمة بدون إعلانات',tint:'pu',coins:1000,k:1,noads:true,price:51.99},
- {id:'pk-begin',name:'حزمة المبتدئ',tint:'pu',coins:2000,k:2,inf:60,price:25.99,badge:'٥٠٪'},
- {id:'pk-coll',name:'حزمة الجامع',tint:'bl',coins:5000,dbl:1,k:1,inf:120,price:42.99},
- {id:'pk-rare',name:'حزمة النادر',tint:'pu',coins:10000,dbl:1,k:3,inf:360,price:85.99},
- {id:'pk-master',name:'حزمة الأستاذ',tint:'pu',coins:25000,dbl:1,k:6,inf:720,price:174.99},
- {id:'pk-legend',name:'حزمة الأسطورة',tint:'or',coins:50000,dbl:1,k:12,inf:1440,price:344.99}];
+ {id:'pk-begin',name:'حزمة المبتدئ',tint:'bl',coins:2000,h:{undo:2,hint:2},inf:60,bonus:{key:1},price:34.99,badge:'مميزة'},
+ {id:'pk-coll',name:'حزمة الجامع',tint:'bl',coins:5000,dbl:1,h:{magnet:2,moves:2,hint:2},inf:120,bonus:{key:1,inf:60},price:49.99},
+ {id:'pk-rare',name:'حزمة النادر',tint:'pu',coins:10000,dbl:1,h:{undo:3,magnet:3,key:1},inf:360,bonus:{key:2,hint:2},price:85.99},
+ {id:'pk-master',name:'حزمة الأستاذ',tint:'pu',coins:25000,dbl:1,h:{undo:5,magnet:5,hint:5,moves:5,key:3},inf:720,bonus:{key:3,inf:240},price:174.99},
+ {id:'pk-legend',name:'حزمة الأسطورة',tint:'or',coins:50000,dbl:1,h:{undo:10,magnet:10,hint:10,moves:10,key:6},inf:1440,bonus:{key:6,inf:720,coins:5000},price:344.99}];
+const DAILY=[{coins:100},{undo:1,hint:1},{coins:200},{magnet:1,moves:1},{coins:300},{key:1,hint:1},{coins:500,inf:30}];
+const dailyReady=()=>meta().dailyDay!==new Date().toDateString();
+const giftReady=()=>Date.now()-save.gift>=GIFT;
+const setReady=()=>{const m=meta();return SETS.some(s=>!m.sets[s.key]&&s.items.filter((_,j)=>m.col[`${s.key}:${j}`]).length===9)};
+const notifOf=k=>k==='shop'?dailyReady():k==='home'?giftReady():k==='collection'?setReady():false;
+function dailyBox(){const m=meta(),ready=dailyReady(),cur=(m.dn||0)%7;
+  return`<div class="title sec">مكافأة اليوم</div><div class="box daily">${ready?'<b class="rd"></b>':''}<div class="dg">${DAILY.map((r,i)=>`<div class="dd ${i<cur?'got':i===cur?'now':''}"><small>يوم ${ar(i+1)}</small><span>${rText(r)}</span>${i<cur?'<em>✓</em>':''}</div>`).join('')}</div><button class="btn" data-m="daily" ${ready?'':'disabled'}>${ready?'استلم مكافأة اليوم':'ترجع بكرة'}</button></div>`}
 const IAP={pass:['ختم الموسم',42.99],noads:['بدون إعلانات',34.99],...Object.fromEntries(COINPK.map(([c,p])=>['c'+c,[`${ar(c)} عملة`,p]])),...Object.fromEntries(PACKS.map(p=>[p.id,[p.name,p.price]]))};
 function iapGrant(id){
   const m=meta();m.bought??={};const f=!m.bought[id];
   if(id==='pass'){m.pass=1}
   else if(id==='noads'){m.noAds=1}
   else if(id[0]==='c'&&/^c\d+$/.test(id)){const c=+id.slice(1);reward({coins:f?c*2:c})}
-  else{const p=PACKS.find(x=>x.id===id);if(!p)return;if(p.noads)m.noAds=1;reward({coins:p.dbl&&f?p.coins*2:p.coins,undo:p.k,magnet:p.k,hint:p.k,moves:p.k,inf:p.inf||0})}
+  else{const p=PACKS.find(x=>x.id===id);if(!p)return;const had=!!m.noAds;m.noAds=1;const r={...p.h,coins:p.dbl&&f?p.coins*2:p.coins,inf:p.inf||0};if(had)for(const k in p.bonus)r[k]=(r[k]||0)+p.bonus[k];reward(r)}
   m.bought[id]=1;
 }
 const BOTS=['صقر','نجم','سهيل','ريم','فهد','لولو','برق','غيمة','رمال'].map(n=>n+' الآلي');
@@ -1815,12 +1838,12 @@ const hud=()=>`<span class="pill">❤️ ${save.inf>Date.now()?'♾️ '+left(sa
 const SCREENS={
 home(){
   const m=meta(),def=levelDef(save.unlocked),mult=STREAK[Math.min(4,m.streak)];
-  const ev=(go,icon,label)=>`<button class="ev" data-m="${go}"><i>${icon}</i><span>${label}</span></button>`;
+  const ev=(go,icon,label,dot)=>`<button class="ev" data-m="${go}">${dot?'<b class="rd"></b>':''}<i>${icon}</i><span>${label}</span></button>`;
   return`<div class="top"><button data-m="profile">${avatar(AVATARS[m.av],FRAMES[m.frame][0],BADGES[m.badge][0])}</button>${hud()}<button class="pill" data-m="settings">⚙️</button></div>
   <button data-m="go:streak" style="display:block;width:100%;margin-top:14px"><div style="display:flex;gap:8px;align-items:center"><span class="pill">🔖 ×${ar(mult)}</span><div style="flex:1">${meter(m.streak%3,3)}</div><span class="pill">♾️ ${ar(30)}${L('د','m')}</span></div></button>
   <div class="home"><div class="side">${ev('go:contest','🎈',Date.now()<m.contest.end?left(m.contest.end):'انتهت')}${ev('go:rush','🛵','سباق')}${ev('go:climb','🧗',`${ar(m.climb)}/${ar(FLOORS)}`)}</div>
   <div class="hero">${hero(placeOf(save.unlocked))}<small>${placeOf(save.unlocked)[0]}</small></div>
-  <div class="side">${ev('gift','🎁',Date.now()-save.gift>=GIFT?'استلم':left(save.gift+GIFT))}${ev('go:streak','🔖',`سلسلة ${ar(m.streak)}`)}</div></div>
+  <div class="side">${ev('gift','🎁',Date.now()-save.gift>=GIFT?'استلم':left(save.gift+GIFT),giftReady())}${ev('go:streak','🔖',`سلسلة ${ar(m.streak)}`)}</div></div>
   <button class="go ${def.difficulty==='normal'?'':'h'}" data-m="play"><small>${def.difficulty==='normal'?'تابع':def.difficulty==='hard'?'مرحلة صعبة':'صعبة جدًا'}</small>المرحلة ${ar(save.unlocked)}</button>`;
 },
 shop(){
@@ -1830,19 +1853,13 @@ shop(){
   const priceBtn=(id,price)=>`<button class="btn buy" data-m="iap:${id}">${SAR(price)}</button>`;
   const banner=(id,cls,title,desc,price,tag,ico)=>`<div class="bn ${cls}"><b class="bn-t">${title}</b><span class="bn-tag">${tag}</span><div class="bn-i">${ico}</div><div class="bn-d"><p>${desc}</p>${m.bought[id]?'<span class="ok">مفعّل ✓</span>':priceBtn(id,price)}</div></div>`;
   const coinTile=([c,p])=>{const id='c'+c,f=first(id);return`<div class="ct"><div class="ct-i"><i>🪙</i><b>${f?`<s>${ar(c.toLocaleString('en'))}</s> ${ar((c*2).toLocaleString('en'))}`:ar(c.toLocaleString('en'))}</b></div>${f?'<em>الشراء الأول</em>':'<em class="no">&nbsp;</em>'}${priceBtn(id,p)}</div>`};
-  const pack=p=>{const f=p.dbl&&first(p.id),c=p.dbl&&f?p.coins*2:p.coins,fm=n=>ar(n.toLocaleString('en'));
-    return`<div class="pk ${p.tint}">${p.badge?`<span class="pk-b">${p.badge}</span>`:''}<div class="pk-top"><div class="pk-c"><i>🪙</i><b>${f?`<s>${fm(p.coins)}</s> `:''}${fm(c)}</b></div><div class="pk-m">${[['↩️','undo'],['🧲','magnet'],['🔍','hint'],['➕','moves']].map(([ic])=>`<span><i>${ic}</i><b>×${ar(p.k)}</b></span>`).join('')}</div><div class="pk-s">${p.noads?'<i>🚫</i><b>بدون إعلانات</b>':`<i>♾️❤️</i><b>${p.inf>=60?ar(p.inf/60)+' '+L('س','h'):ar(p.inf)+' '+L('د','m')}</b>`}</div></div><div class="pk-bot"><b>${p.name}</b>${m.bought[p.id]&&p.noads?'<span class="ok">مفعّل ✓</span>':priceBtn(p.id,p.price)}</div></div>`};
+  const pack=p=>{const f=p.dbl&&first(p.id),c=p.dbl&&f?p.coins*2:p.coins,fm=n=>ar(n.toLocaleString('en')),hv=Object.entries(p.h),ad=!!m.noAds;
+    return`<div class="pk ${p.tint}">${p.badge?`<span class="pk-b">${p.badge}</span>`:''}<div class="pk-top"><div class="pk-c"><i>🪙</i><b>${f?`<s>${fm(p.coins)}</s> `:''}${fm(c)}</b></div><div class="pk-m">${hv.map(([k,n])=>`<span><i>${BOOST[k][0]}</i><b>×${ar(n)}</b></span>`).join('')}</div><div class="pk-s"><i>♾️❤️</i><b>${p.inf>=60?ar(p.inf/60)+' '+L('س','h'):ar(p.inf)+' '+L('د','m')}</b></div><div class="pk-s">${ad?`<i>🎁</i><b>${rText(p.bonus)}</b>`:'<i>🚫</i><b>بدون إعلانات</b>'}</div></div><div class="pk-bot"><b>${p.name}</b>${priceBtn(p.id,p.price)}</div></div>`};
   return`<div class="top">${hud()}</div><div class="title" style="margin-top:12px">المتجر</div>
-  ${banner('pass','or','ختم الموسم','افتح مكافأة الموسم الحصرية!',42.99,'حصري','🎟️')}
-  ${banner('noads','bl','بدون إعلانات','احذف كل الإعلانات المزعجة للأبد!',34.99,'الأكثر طلبًا','🚫')}
-  ${m.noAds?'':`<div class="title sec">مجانًا</div><button class="btn adfree" data-m="adcoins" ${(m.adDay===new Date().toDateString()&&m.adN>=5)?'disabled':''}>🎬 شاهد إعلان: 🪙 ${ar(50)} <small>(${ar(Math.max(0,5-(m.adDay===new Date().toDateString()?m.adN:0)))} اليوم)</small></button>`}<div class="title sec">مساعدات</div><button class="btn adfree" data-m="buy:key:300" ${save.coins<300?'disabled':''}>🔑 مفتاح ×${ar(1)} — 🪙 ${ar(300)} <small>(عندك ${ar(save.inv.key||0)})</small></button><div class="title sec">العملات</div><div class="grid ctg">${COINPK.map(coinTile).join('')}</div>
-  <div class="title sec">حزمة بدون إعلانات</div>${pack(PACKS[0])}
-  <div class="title sec">عروض خاصة</div>${pack(PACKS[1])}
-  <div class="title sec">الحزم</div>${PACKS.slice(2).map(pack).join('')}
-  <div class="demo">نسخة تجريبية: الأسعار بالريال للعرض فقط، ولا يوجد دفع حقيقي.</div>
-  <div class="title sec">بعملات اللعبة</div>
-  <div class="grid">${Object.entries(BOOST).map(([k,[i,n,p]])=>buy(k,i,`${n} (عندك ${ar(save.inv[k])})`,p)).join('')}${buy('hearts','❤️','املأ القلوب',100)}${buy('inf','♾️','قلوب مفتوحة ساعة',300)}</div>
-  <div class="box" style="margin-top:12px;text-align:center"><b>حزمة المساعدات</b><div>${rText({undo:2,hint:2,magnet:2,moves:2})}</div><button class="btn" data-m="buy:pack:600" ${save.coins<600?'disabled':''}>🪙 ${ar(600)}</button></div>`;
+  ${PACKS.map(pack).join('')}
+  <div class="demo">نسخة تجريبية: الأسعار بالريال للعرض فقط، ولا يوجد دفع حقيقي. كل حزمة فيها مانع إعلانات${m.noAds?' (عندك مفعّل، فبدلها تاخذ هدية إضافية)':''}.</div>
+  <div class="title sec">مجانًا</div><button class="btn adfree" data-m="adcoins" ${(m.adDay===new Date().toDateString()&&m.adN>=5)?'disabled':''}>🎬 شاهد إعلان: 🪙 ${ar(100)} <small>(${ar(Math.max(0,5-(m.adDay===new Date().toDateString()?m.adN:0)))} اليوم)</small></button>
+  ${dailyBox()}`;
 },
 leaders(){
   cloudBoardLoad();
@@ -1918,7 +1935,7 @@ function show(name){
   clearStamp();$('modal').innerHTML='';el.hidden=false;el.dataset.s=name;
   const main=['home','shop','leaders','journey','collection'].includes(name);
   const p=placeOf(save.unlocked),again=el.dataset.painted===name;el.dataset.painted=name;el.classList.toggle('still',again);
-  el.innerHTML=iconize(`<div class="mbg">${scene(p)}</div><div class="page">${name==='home'?'':'<button class="x" data-m="go:home" aria-label="إغلاق">✕</button>'}${SCREENS[name]()}</div>${main?`<nav class="nav">${NAV.map(([k,i,t])=>`<button class="${k===name?'on':''}" data-m="go:${k}"><i>${i}</i>${t}</button>`).join('')}</nav>`:''}`);
+  el.innerHTML=iconize(`<div class="mbg">${scene(p)}</div><div class="page">${name==='home'?'':'<button class="x" data-m="go:home" aria-label="إغلاق">✕</button>'}${SCREENS[name]()}</div>${main?`<nav class="nav">${NAV.map(([k,i,t])=>`<button class="${k===name?'on':''}" data-m="go:${k}">${notifOf(k)?'<b class="rd"></b>':''}<i>${i}</i>${t}</button>`).join('')}</nav>`:''}`);
   el.querySelector('.page').scrollTop=scroll||0;if(!again&&SCREEN_TIP[name])setTimeout(()=>tipOnce(SCREEN_TIP[name]),450);if(name==='journey'&&!scroll){const n=el.querySelector('.rd-now')||el.querySelector('.wc.now');n?.scrollIntoView({block:'center'})}store();
 }
 const sheet=html=>$('modal').innerHTML=iconize(`<div class="sheet"><div><button class="x" data-m="x" aria-label="إغلاق">✕</button>${html}</div></div>`);
@@ -1945,8 +1962,9 @@ document.addEventListener('click',e=>{
   if(a==='go')show(x);
   else if(a==='x')show(screen);
   else if(a==='play'){if(save.level!==save.unlocked||isWon(save.board)||stuck(save.board)){show('game');go(save.unlocked)}else if(!alive()){show('game');noHearts()}else show('game')}
-  else if(a==='adcoins'){const mm=meta(),d=new Date().toDateString();if(mm.noAds)return;if(mm.adDay!==d){mm.adDay=d;mm.adN=0}if(mm.adN<5)showAd(()=>{mm.adN++;reward({coins:50});show('shop')},{rewarded:true})}
+  else if(a==='adcoins'){const mm=meta(),d=new Date().toDateString();if(mm.adDay!==d){mm.adDay=d;mm.adN=0}if(mm.adN<5)showAd(()=>{mm.adN++;reward({coins:100});show('shop')},{rewarded:true})}
   else if(a==='tab'){tab=x;show('leaders')}
+  else if(a==='daily'){const mm=meta();if(dailyReady()){const r=DAILY[(mm.dn||0)%7];mm.dailyDay=new Date().toDateString();mm.dn=((mm.dn||0)+1)%7;reward(r);store();show('shop')}}
   else if(a==='gift'){if(Date.now()-save.gift>=GIFT){save.gift=Date.now();reward({coins:30});show('home')}else say('المكافأة ما جهزت للحين.')}
   else if(a==='iap'){const[nm,pr]=IAP[x];sheet(`<div class="title" style="color:#fff">${nm}</div><p>${SAR(pr)}</p><p style="font-size:13px;opacity:.85">نسخة تجريبية: ما فيه دفع حقيقي، وتنضاف المشتريات مجانًا عشان تجرب.</p><button class="btn" data-m="iapok:${x}">تأكيد</button> <button class="btn" data-m="x">إلغاء</button>`)}
   else if(a==='iapok'){iapGrant(x);store();show('shop')}
@@ -2128,10 +2146,10 @@ meta();render();show('home');
 
 try{(()=>{
   const full=!navigator.webdriver||window.SPLASH_FULL,T=full?4000:1500;
-  document.body.insertAdjacentHTML('beforeend',`<div id="splash"><div class="spstage"><div class="sground"></div><div class="smush"><img alt="" src="${PHOTOS.mushroom||''}"></div><div class="sname">فطر</div><div class="sline"></div></div></div>`);
+  document.body.insertAdjacentHTML('beforeend',`<div id="splash"><div class="spstage"><div class="sground"></div><div class="smush"><img alt="" src="${PHOTOS.mushroom||''}"></div></div></div>`);
   const sp=document.getElementById('splash');if(!full)sp.style.pointerEvents='none';const $$=s=>sp.querySelector(s),sg=$$('.spstage');
   const gone=()=>{sp.remove()};sp.addEventListener('click',()=>{sp.style.transition='opacity .25s';sp.style.opacity=0;setTimeout(gone,260)});
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){$$('.sground').style.opacity=1;$$('.smush').style.opacity=1;$$('.sname').style.opacity=1;setTimeout(gone,1600);return}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){$$('.sground').style.opacity=1;$$('.smush').style.opacity=1;setTimeout(gone,1600);return}
   const A=(el,k,o)=>el.animate(k,Object.assign({fill:'both'},o));
   /* الأرض تظهر */
   A($$('.sground'),[{opacity:0,transform:'scale(.2,.1)'},{opacity:1,transform:'scale(1,1)'}],{duration:420,delay:150,easing:'cubic-bezier(.2,.9,.3,1)'});
@@ -2144,10 +2162,6 @@ try{(()=>{
     const dir=k%2?1:-1,dx=dir*(24+Math.random()*100),dy=-(4+Math.random()*34),s=.7+Math.random()*1.3;
     A(d,[{opacity:0,transform:'translate(0,0) scale(.3)'},{opacity:.75,transform:`translate(${dx*.5}px,${dy}px) scale(${s})`,offset:.35},{opacity:0,transform:`translate(${dx}px,${dy-14}px) scale(${s*1.5})`}],{duration:900+Math.random()*500,delay:560+k*55,easing:'ease-out'});
   }
-  /* بعد النبتة: اسم فطر يطلع من مكان النبتة */
-  const nm=$$('.sname');
-  A(nm,[{opacity:0,transform:'translateY(-46px) scale(.7)',letterSpacing:'-8px',filter:'blur(8px)'},{opacity:1,transform:'translateY(6px) scale(1.06)',letterSpacing:'2px',filter:'blur(0)',offset:.6},{opacity:1,transform:'translateY(0) scale(1)',letterSpacing:'2px',filter:'blur(0)'}],{duration:800,delay:1750,easing:'cubic-bezier(.2,.9,.3,1)'});
-  A($$('.sline'),[{width:'0px',marginLeft:'0px'},{width:'200px',marginLeft:'-100px'}],{duration:700,delay:2150,easing:'ease-out'});
   /* وميض خفيف عند الهبوط + نبض هادئ بعده */
   A(m,[{filter:'drop-shadow(0 0 16px #ffffff30) drop-shadow(0 10px 8px #000a)'},{filter:'drop-shadow(0 0 34px #ffffff80) drop-shadow(0 10px 8px #000a)',offset:.4},{filter:'drop-shadow(0 0 18px #ffffff40) drop-shadow(0 10px 8px #000a)'}],{duration:900,delay:1700,composite:'replace'});
   /* بذور مضيئة تطفو */
@@ -2430,7 +2444,7 @@ try{
    try{tone([660,880,1175,1568]);confetti()}catch(e){}return}
   return _grant(id)};
  const _shop=SCREENS.shop;
- SCREENS.shop=function(){const h=_shop.apply(this,arguments),k='<div class="title sec">';const at=h.indexOf(k);return at<0?h+pzShop():h.slice(0,at)+pzShop()+h.slice(at)};
+ SCREENS.shop=_shop;
 }catch(e){console.error('pz shop',e)}
 try{const m0=meta();if((m0.av>=9||m0.frame>=9)&&screen==='home'&&!$('meta').hidden)show('home')}catch(e){}
 </script>
