@@ -671,6 +671,17 @@ html body #app .hold .cell{position:relative!important}
 html body #app .hold .cell:has([data-a="holdbuy"])::after{content:'+';position:absolute;top:-9px;right:-9px;width:30px;height:30px;border-radius:50%;background:radial-gradient(#9be15d,#4aa52e);border:2px solid #e9f7d0;color:#fff;font:900 24px/26px Tajawal,sans-serif;text-align:center;box-shadow:0 2px 4px #0006;pointer-events:none;z-index:5}
 html body #app #board{overflow-x:clip!important}
 html body #app .col .down .card.back{background-clip:padding-box!important}
+
+/* شرائط الظهر: صورة الظهر بحجم البطاقة الكامل مقصوصة من الأسفل، زوايا علوية فقط */
+html body #app .col .down{overflow:visible!important;clip-path:inset(-16px -16px 0 -16px)!important}
+html body #app .col .down::after{display:none!important}
+html body #app .col .down .card.back{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:calc(var(--cw)*var(--cr))!important;border-radius:10px 10px 0 0!important;box-shadow:inset 0 2px 0 #fff5,0 -1px 0 #0003!important}
+html body #app .col .down{box-shadow:0 2px 3px -1px #0006!important;border-radius:10px 10px 0 0!important}
+/* حركة الرفع */
+@keyframes pickup{from{transform:rotate(0) scale(1);filter:drop-shadow(0 2px 3px #0008)}to{transform:rotate(2.5deg) scale(1.06);filter:drop-shadow(0 16px 16px #000b)}}
+html body #ghost{animation:pickup .14s cubic-bezier(.2,.8,.3,1) both;transform-origin:50% 30%}
+html body #ghost.back{transition:translate .2s cubic-bezier(.2,.8,.3,1),transform .2s,filter .2s;transform:rotate(0) scale(1)!important;filter:drop-shadow(0 2px 3px #0008)!important;animation:none}
+html body #app .lift{transition:none!important}
 </style></head>
 <body><div id="pre" style="position:fixed;inset:0;z-index:98;background:radial-gradient(circle at 50% 46%,#2a2e38 0,#12141b 58%,#07080c 100%)"></div>
 <div id="bg"></div>
@@ -1674,7 +1685,7 @@ document.addEventListener('pointerdown',e=>{
   const lifted=from.z==='col'||from.z==='hold'?[...el.parentElement.querySelectorAll('[data-from]')].filter(x=>parse(x.dataset.from).j>=from.j):[el];
   lifted.forEach(x=>x.classList.add('lift'));
   document.querySelectorAll('#app [data-to]').forEach(t=>{if(tryMove(save.board,from,parse(t.dataset.to)))t.classList.add('can')});
-  drag={from,ghost,id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY};
+  drag={home:{x:r.left,y:r.top},from,ghost,id:e.pointerId,dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY};
   move(e);
 });
 function move(e){
@@ -1690,7 +1701,9 @@ document.addEventListener('pointerup',e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const t=under(e),from=drag.from,far=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8;
   const liftedEls=[...document.querySelectorAll('.lift')],tgt=t;
-  const held=new Map([...drag.ghost.querySelectorAll('[data-id]')].map(x=>[x.dataset.id,x.getBoundingClientRect()]));drop();
+  const held=new Map([...drag.ghost.querySelectorAll('[data-id]')].map(x=>[x.dataset.id,x.getBoundingClientRect()]));
+  const gh=drag.ghost,home=drag.home,okMove=t&&far&&(()=>{const to=parse(t.dataset.to);return (from.z==='col'||from.z==='hold')&&to.z===from.z&&from.i===to.i?false:tryMove(save.board,from,to)})();
+  if(!okMove&&home&&far){const keep=liftedEls;gh.classList.add('back');gh.style.translate=home.x+'px '+home.y+'px';drag.ghost=document.createElement('i');document.querySelectorAll('.over-ok,.can').forEach(x=>x.classList.remove('over-ok','can'));drag=null;setTimeout(()=>{gh.remove();keep.forEach(x=>x.classList.remove('lift'))},210);}else drop();
   if(!far)return say('اسحب البطاقة وأفلتها في المكان اللي تبيه.');
   if(!t)return;
   const to=parse(t.dataset.to);
